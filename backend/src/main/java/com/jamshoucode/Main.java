@@ -5,6 +5,8 @@ import com.jamshoucode.customer.CustomerRepository;
 import com.jamshoucode.customer.Gender;
 import com.github.javafaker.Faker;
 import com.github.javafaker.Name;
+import com.jamshoucode.s3.S3Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -16,6 +18,9 @@ import java.util.Random;
 @SpringBootApplication
 public class Main {
 
+    @Value("${aws.s3.bucket-name}")
+    String bucketName;
+
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
     }
@@ -23,25 +28,41 @@ public class Main {
     @Bean
     CommandLineRunner runner(
             CustomerRepository customerRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            S3Service s3Service) {
         return args -> {
-            var faker = new Faker();
-            Random random = new Random();
-            Name name = faker.name();
-            String firstName = name.firstName();
-            String lastName = name.lastName();
-            int age = random.nextInt(16, 99);
-            Gender gender = age % 2 == 0 ? Gender.MALE : Gender.FEMALE;
-            String email = firstName.toLowerCase() + "." + lastName.toLowerCase() + "@amigoscode.com";
-            Customer customer = new Customer(
-                    firstName +  " " + lastName,
-                    email,
-                    passwordEncoder.encode("password"),
-                    age,
-                    gender);
-            customerRepository.save(customer);
-            System.out.println(email);
+//            createRandomCustomer(customerRepository, passwordEncoder);
+            s3Service.putObject(
+                    bucketName,
+                    "foo/bar/destination",
+                    "Hello World".getBytes()
+            );
+
+            byte[] obj = s3Service.getObject(bucketName, "foo/bar/destination");
+
+            System.out.println("Hooray: " + new String(obj));
+
         };
+
+    }
+
+    private static void createRandomCustomer(CustomerRepository customerRepository, PasswordEncoder passwordEncoder) {
+        var faker = new Faker();
+        Random random = new Random();
+        Name name = faker.name();
+        String firstName = name.firstName();
+        String lastName = name.lastName();
+        int age = random.nextInt(16, 99);
+        Gender gender = age % 2 == 0 ? Gender.MALE : Gender.FEMALE;
+        String email = firstName.toLowerCase() + "." + lastName.toLowerCase() + "@amigoscode.com";
+        Customer customer = new Customer(
+                firstName +  " " + lastName,
+                email,
+                passwordEncoder.encode("password"),
+                age,
+                gender);
+        customerRepository.save(customer);
+        System.out.println(email);
     }
 
 }

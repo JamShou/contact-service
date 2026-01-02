@@ -28,7 +28,7 @@ public class S3Service {
         s3.putObject(objectRequest, RequestBody.fromBytes(file));
     }
 
-    public byte[] getObject(String keyName, String bucketName) {
+    public byte[] getObject(String bucketName, String keyName) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                 .key(keyName)
                 .bucket(bucketName)

@@ -11,6 +11,8 @@ cors:
 
 aws:
   region: us-east-1
+  s3:
+    bucket-name: js-dev-customer
 
 management:
   endpoints:
