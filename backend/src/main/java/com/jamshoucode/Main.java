@@ -5,6 +5,7 @@ import com.jamshoucode.customer.CustomerRepository;
 import com.jamshoucode.customer.Gender;
 import com.github.javafaker.Faker;
 import com.github.javafaker.Name;
+import com.jamshoucode.s3.S3Buckets;
 import com.jamshoucode.s3.S3Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -18,7 +19,7 @@ import java.util.Random;
 @SpringBootApplication
 public class Main {
 
-    @Value("${aws.s3.bucket-name}")
+    @Value("${aws.s3.buckets.customer}")
     String bucketName;
 
     public static void main(String[] args) {
@@ -28,22 +29,24 @@ public class Main {
     @Bean
     CommandLineRunner runner(
             CustomerRepository customerRepository,
-            PasswordEncoder passwordEncoder,
-            S3Service s3Service) {
+            PasswordEncoder passwordEncoder) {
         return args -> {
-//            createRandomCustomer(customerRepository, passwordEncoder);
-            s3Service.putObject(
-                    bucketName,
-                    "foo/bar/destination",
-                    "Hello World".getBytes()
-            );
-
-            byte[] obj = s3Service.getObject(bucketName, "foo/bar/destination");
-
-            System.out.println("Hooray: " + new String(obj));
-
+            createRandomCustomer(customerRepository, passwordEncoder);
+//            testBucket(s3Service, s3Buckets);
         };
 
+    }
+
+    private void testBucket(S3Service s3Service, S3Buckets s3Buckets) {
+        s3Service.putObject(
+                s3Buckets.getCustomer(),
+                "foo/bar/destination",
+                "Hello World".getBytes()
+        );
+
+        byte[] obj = s3Service.getObject(bucketName, "foo/bar/destination");
+
+        System.out.println("Hooray: " + new String(obj));
     }
 
     private static void createRandomCustomer(CustomerRepository customerRepository, PasswordEncoder passwordEncoder) {
